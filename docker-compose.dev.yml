@@ -1,0 +1,20 @@
+# Only the databases, for running the API and client from VS Code.
+#   docker compose -f docker-compose.dev.yml up -d
+# PostgreSQL is on localhost:5433 (so it will not clash with a Postgres you already have), Redis on 6379.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: mandi
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata_dev:/var/lib/postgresql/data
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+volumes:
+  pgdata_dev:
