@@ -4,6 +4,8 @@ IT-Simplera Solutions Full Stack Internship, Batch 02, Project 02.
 
 Buyers fill one cart with products from several sellers and pay once. The platform holds the money (escrow) and releases it to each seller only after the buyer confirms delivery. Refunds, disputes, an admin dashboard, background jobs and a transaction ledger are included.
 
+For a feature walkthrough with screenshots, see the [Mandi System Guide](docs/system-guide.md).
+
 | Part | Technology |
 |---|---|
 | Frontend | React + Vite, plain CSS |
