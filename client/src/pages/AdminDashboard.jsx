@@ -89,7 +89,7 @@ function Disputes({ run }) {
   const [rows, load] = useList('/admin/disputes', 'disputes')
   const resolve = (d, decision) => {
     const note = window.prompt(decision === 'approve' ? 'Note for the buyer (optional)' : 'Why is the request rejected?') || ''
-    run(() => api.post(`/admin/disputes/${d.id}/resolve`, { decision, note }), decision === 'approve' ? 'Refund issued.' : 'Request rejected.', load)
+    run(() => api.post(`/admin/disputes/${d.id}/resolve`, { decision, note }), decision === 'approve' ? 'Dispute approved.' : 'Request rejected.', load)
   }
   return (
     <DataTable empty="No refund requests." rows={rows} columns={[
@@ -150,7 +150,11 @@ export default function AdminDashboard() {
   const [msg, setMsg] = useState({ kind: 'info', text: '' })
 
   const run = async (fn, okText, after) => {
-    try { await fn(); setMsg({ kind: 'ok', text: okText }); after?.() } catch (err) { setMsg({ kind: 'error', text: errMsg(err) }) }
+    try {
+      const response = await fn()
+      setMsg({ kind: 'ok', text: response?.data?.demoPayment ? 'Dispute approved (demo payment).' : okText })
+      after?.()
+    } catch (err) { setMsg({ kind: 'error', text: errMsg(err) }) }
   }
 
   return (

@@ -90,8 +90,12 @@ async function seed() {
     return rows[0].id;
   };
 
-  await addUser("Platform Admin", "admin@mandi.test", "Admin123!", "admin");
-  const buyerId = await addUser("Sara Buyer", "buyer@mandi.test", "Buyer123!", "buyer");
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD || "Admin123!";
+  const buyerPassword = process.env.SEED_BUYER_PASSWORD || "Buyer123!";
+  const vendorPassword = process.env.SEED_VENDOR_PASSWORD || "Vendor123!";
+
+  await addUser("Platform Admin", "admin@mandi.test", adminPassword, "admin");
+  const buyerId = await addUser("Sara Buyer", "buyer@mandi.test", buyerPassword, "buyer");
 
   const vendors = [
     ["Karigar Crafts", "vendor1@mandi.test", "Home & Kitchen"],
@@ -100,7 +104,7 @@ async function seed() {
   ];
   const vendorIds = [];
   for (const [business, email] of vendors) {
-    const id = await addUser(business + " (owner)", email, "Vendor123!", "vendor");
+    const id = await addUser(business + " (owner)", email, vendorPassword, "vendor");
     await pool.query(
       `INSERT INTO vendor_profiles (user_id, business_name, tax_id, bank_account, status)
        VALUES ($1, $2, $3, $4, 'APPROVED')`,
@@ -156,7 +160,11 @@ async function seed() {
     await pool.query("UPDATE products SET sold_count = $2 WHERE id = $1", [productIds[i], (i * 7) % 23 + 3]);
   }
 
-  console.log("Seeded demo data.\n  admin@mandi.test / Admin123!\n  buyer@mandi.test / Buyer123!\n  vendor1@mandi.test / Vendor123! (also vendor2, vendor3)");
+  if (process.env.NODE_ENV === "production") {
+    console.log("Seeded demo data. Seed account passwords are configured through the deployment environment.");
+  } else {
+    console.log("Seeded demo data.\n  admin@mandi.test / Admin123!\n  buyer@mandi.test / Buyer123!\n  vendor1@mandi.test / Vendor123! (also vendor2, vendor3)");
+  }
 }
 
 module.exports = { seed };

@@ -169,7 +169,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"New Buyer\",\n  \"email\": \"new.buyer@example.com\",\n  \"password\": \"Passw0rd!\",\n  \"role\": \"buyer\"\n}"
+              "raw": "{\n  \"name\": \"New Buyer\",\n  \"email\": \"new.buyer@example.com\",\n  \"password\": \"Passw0rd!\",\n  \"role\": \"buyer\",\n  \"privacyNoticeAcknowledged\": true\n}"
             }
           }
         },
@@ -195,7 +195,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"New Vendor\",\n  \"email\": \"new.vendor@example.com\",\n  \"password\": \"Passw0rd!\",\n  \"role\": \"vendor\",\n  \"businessName\": \"Demo Traders\",\n  \"taxId\": \"TAX-9999\",\n  \"bankAccount\": \"PLACEHOLDER\"\n}"
+              "raw": "{\n  \"name\": \"New Vendor\",\n  \"email\": \"new.vendor@example.com\",\n  \"password\": \"Passw0rd!\",\n  \"role\": \"vendor\",\n  \"businessName\": \"Demo Traders\",\n  \"taxId\": \"TAX-9999\",\n  \"bankAccount\": \"PLACEHOLDER\",\n  \"privacyNoticeAcknowledged\": true\n}"
             }
           }
         },

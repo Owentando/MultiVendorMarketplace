@@ -7,6 +7,7 @@ const HttpError = require("../utils/httpError");
 const { isEmail, requireFields } = require("../utils/validate");
 const { authenticate } = require("../middleware/auth");
 const { queueMail } = require("../services/notifications");
+const { PRIVACY_NOTICE_VERSION, assertPrivacyNoticeAcknowledged } = require("../services/privacyNotice");
 
 const router = express.Router();
 
@@ -23,6 +24,7 @@ router.post("/register", async (req, res) => {
   if (String(password).length < 8) throw new HttpError(400, "Password must be at least 8 characters.");
   if (!["buyer", "vendor"].includes(role)) throw new HttpError(400, "Role must be buyer or vendor.");
   if (role === "vendor") requireFields(req.body, ["businessName", "taxId", "bankAccount"]);
+  assertPrivacyNoticeAcknowledged(req.body.privacyNoticeAcknowledged);
 
   const client = await pool.connect();
   try {
@@ -30,8 +32,9 @@ router.post("/register", async (req, res) => {
     // Passwords are hashed with bcrypt before they ever reach the database.
     const passwordHash = await bcrypt.hash(password, 10);
     const { rows } = await client.query(
-      "INSERT INTO users (name, email, password_hash, role) VALUES ($1, LOWER($2), $3, $4) RETURNING *",
-      [name.trim(), email.trim(), passwordHash, role]
+      `INSERT INTO users (name, email, password_hash, role, privacy_notice_acknowledged_at, privacy_notice_version)
+       VALUES ($1, LOWER($2), $3, $4, NOW(), $5) RETURNING *`,
+      [name.trim(), email.trim(), passwordHash, role, PRIVACY_NOTICE_VERSION]
     );
     const user = rows[0];
     if (role === "vendor") {

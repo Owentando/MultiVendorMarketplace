@@ -82,8 +82,8 @@ router.get("/disputes", async (req, res) => {
 });
 
 router.post("/disputes/:id/resolve", async (req, res) => {
-  await orders.resolveDispute(Number(req.params.id), req.user, req.body.decision, req.body.note);
-  res.json({ success: true });
+  const result = await orders.resolveDispute(Number(req.params.id), req.user, req.body.decision, req.body.note);
+  res.json({ success: true, ...result });
 });
 
 // ---- Payouts ----

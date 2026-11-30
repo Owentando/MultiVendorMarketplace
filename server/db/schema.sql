@@ -11,8 +11,12 @@ CREATE TABLE IF NOT EXISTS users (
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   reset_token_hash TEXT,
   reset_token_expires TIMESTAMPTZ,
+  privacy_notice_acknowledged_at TIMESTAMPTZ,
+  privacy_notice_version TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+ALTER TABLE users ADD COLUMN IF NOT EXISTS privacy_notice_acknowledged_at TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS privacy_notice_version TEXT;
 
 -- KYC-style vendor onboarding data
 CREATE TABLE IF NOT EXISTS vendor_profiles (

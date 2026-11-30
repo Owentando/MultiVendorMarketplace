@@ -39,6 +39,7 @@ export default function Navbar() {
           </label>
           {currency === 'ZAR' && rates.ZAR && <span className="currency-rate small">1 USD ≈ {rates.ZAR.toFixed(2)} ZAR</span>}
           <NavLink to="/products">Shop</NavLink>
+          <NavLink to="/privacy">Privacy</NavLink>
           {user?.role === 'buyer' && <NavLink to="/orders">My orders</NavLink>}
           {user?.role === 'vendor' && <NavLink to="/vendor">Vendor dashboard</NavLink>}
           {user?.role === 'admin' && <NavLink to="/admin">Admin</NavLink>}

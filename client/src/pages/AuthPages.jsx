@@ -89,7 +89,7 @@ export function Register() {
   const { register } = useAuth()
   const navigate = useNavigate()
   const [role, setRole] = useState('buyer')
-  const [form, setForm] = useState({ name: '', email: '', password: '', businessName: '', taxId: '', bankAccount: '' })
+  const [form, setForm] = useState({ name: '', email: '', password: '', businessName: '', taxId: '', bankAccount: '', privacyNoticeAcknowledged: false })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const bind = (k) => ({ value: form[k], onChange: (e) => setForm({ ...form, [k]: e.target.value }) })
@@ -131,6 +131,19 @@ export function Register() {
             <label>Bank account (placeholder)<input required placeholder="For this demo, any text such as IBAN-PLACEHOLDER" {...bind('bankAccount')} /></label>
           </fieldset>
         )}
+        <div className="privacy-ack">
+          <input
+            id="privacyNoticeAcknowledged"
+            type="checkbox"
+            required
+            checked={form.privacyNoticeAcknowledged}
+            onChange={(e) => setForm({ ...form, privacyNoticeAcknowledged: e.target.checked })}
+          />
+          <div>
+            <label htmlFor="privacyNoticeAcknowledged">I acknowledge that I have read the Privacy Notice.</label>
+            <Link to="/privacy" target="_blank" rel="noreferrer">Read the Privacy Notice</Link>
+          </div>
+        </div>
         <Notice kind="error">{error}</Notice>
         <button className="btn btn-primary btn-block auth-submit" disabled={busy}>{busy ? 'Creating account...' : <>Create account <ArrowRight size={17} aria-hidden="true" /></>}</button>
         <p className="small muted auth-switch">Already part of Mandi? <Link to="/login">Log in</Link></p>

@@ -11,6 +11,7 @@ import Orders from './pages/Orders.jsx'
 import Profile from './pages/Profile.jsx'
 import VendorDashboard from './pages/VendorDashboard.jsx'
 import AdminDashboard from './pages/AdminDashboard.jsx'
+import Privacy from './pages/Privacy.jsx'
 
 function NotFound() {
   return (
@@ -38,6 +39,7 @@ export default function App() {
           <Route path="/admin" element={<ProtectedRoute roles={['admin']}><AdminDashboard /></ProtectedRoute>} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/privacy" element={<Privacy />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="*" element={<NotFound />} />

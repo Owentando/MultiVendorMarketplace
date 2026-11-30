@@ -6,6 +6,7 @@ const { postEntry } = require("./ledger");
 const { restockOrder } = require("./inventory");
 const { notifyOrderEvent } = require("./notifications");
 const { payoutQueue } = require("../queues");
+const { issueDisputeRefund } = require("./disputeRefund");
 
 const autoApprove = () => process.env.AUTO_APPROVE_PAYOUTS === "true";
 const delayMs = () => Number(process.env.PAYOUT_DELAY_MINUTES || 0) * 60 * 1000;
@@ -109,13 +110,12 @@ async function resolveDispute(disputeId, admin, decision, note) {
   if (!dispute) throw new HttpError(404, "Dispute not found.");
   if (dispute.status !== "OPEN") throw new HttpError(409, "This dispute has already been resolved.");
   const order = await getOrderFor(pool, dispute.order_id);
+  let demoPayment = false;
 
   // Money moves first. The idempotency key makes a retry after a crash safe.
   if (decision === "approve") {
-    await getStripe().refunds.create(
-      { payment_intent: order.payment_intent_id, amount: order.total_cents, metadata: { order_id: String(order.id), dispute_id: String(dispute.id) } },
-      { idempotencyKey: `refund-order-${order.id}` }
-    );
+    const result = await issueDisputeRefund(order, dispute, (...args) => getStripe().refunds.create(...args));
+    demoPayment = result.demoPayment;
   }
 
   const client = await pool.connect();
@@ -152,7 +152,8 @@ async function resolveDispute(disputeId, admin, decision, note) {
   }
 
   if (autoReleasePayout) await schedulePayout(autoReleasePayout, 0);
-  if (decision === "approve") await notifyOrderEvent(order.id, "refunded");
+  if (decision === "approve" && !demoPayment) await notifyOrderEvent(order.id, "refunded");
+  if (decision === "approve") return { demoPayment };
 }
 
 // Admin approves a payout. Reject cancels it and leaves the money in escrow for the admin to handle.
